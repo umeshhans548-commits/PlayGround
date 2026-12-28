@@ -70,23 +70,72 @@ for(let i=0;i<70;i++){
  const side=i%2?1:-1; const x=side*(35+Math.random()*90); const z=-118+Math.random()*230; if(Math.abs(x)<18 || (Math.abs(z+25)<18)) continue; tree(x,z,.7+Math.random()*.7);
 }
 
-// Drivable Nepal tempo
+// Drivable high-detail Nepal tempo
 const player=new THREE.Group(); scene.add(player);
-box(0,2.2,0,5.4,2.4,8.2,mat(0xede6cf),player);
-box(0,3.15,-1.8,5.1,1.1,4.2,mat(0x2d6671),player);
-box(0,4.25,-1.8,5.0,.18,4.1,mat(0x232e32),player);
-box(0,1.55,4.15,5.6,.55,.5,mat(0xe6b52d),player);
-box(0,2.05,4.35,4.7,.18,.25,mat(0xe9e3cb),player);
 
+// Smooth body shell
+const lower= new THREE.Mesh(new THREE.BoxGeometry(5.8,2.25,8.2), new THREE.MeshStandardMaterial({color:0xeaddbe,roughness:.38,metalness:.12}));
+lower.position.y=2.15; lower.castShadow=true; lower.receiveShadow=true; player.add(lower);
+const hoodShape=new THREE.Shape(); hoodShape.moveTo(-2.55,0); hoodShape.lineTo(2.55,0); hoodShape.lineTo(2.25,.78); hoodShape.lineTo(-2.25,.78); hoodShape.closePath();
+const hood=new THREE.Mesh(new THREE.ExtrudeGeometry(hoodShape,{depth:3.72,bevelEnabled:true,bevelSegments:3,bevelSize:.12,bevelThickness:.08}),new THREE.MeshStandardMaterial({color:0xded5bd,roughness:.45,metalness:.08}));
+hood.position.set(0,2.52,.72); hood.castShadow=true; hood.receiveShadow=true; player.add(hood);
+
+// Roof, luggage rack and trim
+box(0,4.55,-1.7,5.45,.22,5.3,new THREE.MeshStandardMaterial({color:0xf1c84b,roughness:.3,metalness:.15}),player);
+box(0,4.78,-1.7,5.15,.12,5.05,mat(0x263f48),player);
+for(let i=-2;i<=2;i++) box(i*1.0,4.93,-1.7,.08,.42,4.7,mat(0x9b9b8d),player);
+for(let z=-3.6;z<=.2;z+=1.25) box(0,4.94,z,5.15,.08,.08,mat(0x9b9b8d),player);
+
+// Cab, windshield and windows
+box(0,3.45,-1.5,5.18,1.35,4.15,new THREE.MeshStandardMaterial({color:0x174a56,roughness:.12,metalness:.3}),player);
+box(0,3.55,0.65,4.62,.95,.12,new THREE.MeshStandardMaterial({color:0x76b7ca,roughness:.08,metalness:.25,transparent:true,opacity:.82}),player);
+box(-2.65,3.48,-1.45,.12,1.28,3.65,mat(0x182a30),player); box(2.65,3.48,-1.45,.12,1.28,3.65,mat(0x182a30),player);
+for(const x of [-2.76,2.76]) for(const z of [-2.8,-.7,1.1]) box(x,3.45,z,.12,.9,.95,new THREE.MeshStandardMaterial({color:0x6daabd,roughness:.1,metalness:.25,transparent:true,opacity:.78}),player);
+
+// Doors and body accents
+for(const x of [-2.94,2.94]){
+ box(x,2.1,-1.4,.08,1.65,3.8,mat(0xf0c83e),player);
+ box(x,2.15,-1.4,.12,.08,3.25,mat(0x2d3c40),player);
+ box(x,3.15,-1.4,.13,.18,3.7,mat(0xb33b31),player);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,8,16),mat(0x161b1c)); handle.position.set(x,2.35,.25); handle.rotation.y=Math.PI/2; player.add(handle);
+}
+
+// Front grille, bumper and lamps
+box(0,1.55,4.22,5.76,.68,.32,mat(0xe39d2e),player);
+box(0,2.02,4.38,4.7,.18,.18,mat(0x3a4647),player);
+for(let i=-2;i<=2;i++) box(i*.62,1.82,4.42,.28,.5,.08,mat(0x232829),player);
+box(0,.92,4.3,5.9,.32,.42,mat(0x24292a),player);
+for(const x of [-2.15,2.15]){
+ const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.14,24),new THREE.MeshStandardMaterial({color:0xfff3b0,emissive:0xffca72,emissiveIntensity:1.6,roughness:.2})); lamp.rotation.x=Math.PI/2; lamp.position.set(x,2.05,4.5); lamp.castShadow=true; player.add(lamp);
+}
+
+// Rear lights and wheel arches
+for(const x of [-2.35,2.35]){
+ box(x,1.65,-4.15,.55,.75,.18,mat(0xa82d27),player);
+ box(x,.35,-2.7,1.9,.15,2.2,mat(0x151719),player);
+ box(x,.35,2.7,1.9,.15,2.2,mat(0x151719),player);
+}
+
+// High-segment wheels with hubs
 const wheels=[];
 function wheel(x,z){
- const w=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.8,18),mat(0x17191a));
- w.rotation.z=Math.PI/2; w.position.set(x,1,z); w.castShadow=true; player.add(w); wheels.push(w); return w;
+ const group=new THREE.Group(); group.position.set(x,1.05,z); player.add(group);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.12,.92,32,2),new THREE.MeshStandardMaterial({color:0x111313,roughness:.95})); tire.rotation.z=Math.PI/2; tire.castShadow=true; group.add(tire);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.96,24),new THREE.MeshStandardMaterial({color:0xb6b7af,roughness:.28,metalness:.8})); hub.rotation.z=Math.PI/2; group.add(hub);
+ for(let i=0;i<6;i++){
+  const angle=i*Math.PI/3, lug=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0x5c605d));
+  lug.position.set((x>0?1:-1)*.52,Math.cos(angle)*.42,Math.sin(angle)*.42); group.add(lug);
+ }
+ wheels.push(group); return group;
 }
-wheel(-2.65,-2.7); wheel(2.65,-2.7); wheel(-2.65,2.7); wheel(2.65,2.7);
+wheel(-2.9,-2.7); wheel(2.9,-2.7); wheel(-2.9,2.7); wheel(2.9,2.7);
 
-const headL=new THREE.Mesh(new THREE.BoxGeometry(.8,.45,.12),new THREE.MeshStandardMaterial({color:0xfff0a0,emissive:0xffcc55,emissiveIntensity:.8})); headL.position.set(-1.7,1.7,4.48); player.add(headL);
-const headR=headL.clone(); headR.position.x=1.7; player.add(headR);
+// Mirrors
+for(const x of [-3.25,3.25]){
+ const arm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.65,10),mat(0x202627)); arm.position.set(x,3.25,1.15); arm.rotation.z=x>0?-Math.PI/2:Math.PI/2; arm.rotation.x=-.2; player.add(arm);
+ const mirror=new THREE.Mesh(new THREE.BoxGeometry(.55,.48,.12),new THREE.MeshStandardMaterial({color:0x91bac4,roughness:.15,metalness:.5})); mirror.position.set(x+(x>0?.3:-.3),3.45,.95); mirror.castShadow=true; player.add(mirror);
+}
+
 player.position.set(0,0,-115);
 
 // treasures
@@ -111,12 +160,12 @@ document.getElementById('play').onclick=()=>{started=true; document.getElementBy
 let joyX=0, joyY=0, touchId=null;
 const stick=document.getElementById('stick'), knob=document.getElementById('knob');
 stick.addEventListener('pointerdown',e=>{touchId=e.pointerId;stick.setPointerCapture(e.pointerId);});
-stick.addEventListener('pointermove',e=>{if(e.pointerId!==touchId)return;const r=stick.getBoundingRect?.() || stick.getBoundingClientRect(); const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2); const l=Math.min(40,Math.hypot(dx,dy)); const a=Math.atan2(dy,dx); joyX=Math.cos(a)*l/40; joyY=Math.sin(a)*l/40; knob.style.transform=`translate(${joyX*38}px,${joyY*38}px)`;});
+stick.addEventListener('pointermove',e=>{if(e.pointerId!==touchId)return;const r=stick.getBoundingClientRect(); const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2); const l=Math.min(40,Math.hypot(dx,dy)); const a=Math.atan2(dy,dx); joyX=Math.cos(a)*l/40; joyY=Math.sin(a)*l/40; knob.style.transform=`translate(${joyX*38}px,${joyY*38}px)`;});
 stick.addEventListener('pointerup',()=>{touchId=null;joyX=joyY=0;knob.style.transform='';});
 const throttleButton=document.getElementById('throttle');
 const brakeButton=document.getElementById('brake');
 for(const [el,name] of [[throttleButton,'throttle'],[brakeButton,'brake']]){
- el.addEventListener('pointerdown',e=>{e.preventTarget?.(); el.setPointerCapture(e.pointerId); if(name==='throttle') throttle=true; else brake=true;});
+ el.addEventListener('pointerdown',e=>{e.preventDefault(); el.setPointerCapture(e.pointerId); if(name==='throttle') throttle=true; else brake=true;});
  el.addEventListener('pointerup',()=>{if(name==='throttle') throttle=false; else brake=false;});
  el.addEventListener('pointercancel',()=>{throttle=false;brake=false;});
 }
@@ -135,11 +184,11 @@ function update(dt){
  vehicleSpeed=THREE.MathUtils.clamp(vehicleSpeed,-10,30);
 
  const steer=Math.max(-1,Math.min(1,turnInput));
- if(Math.abs(vehicleSpeed)>0.4) yaw -= steer*dt*(0.7+Math.abs(vehicleSpeed)*.035)*Math.sign(vehicleSpeed);
+ if(Math.abs(vehicleSpeed)>0.4) yaw += steer*dt*(0.7+Math.abs(vehicleSpeed)*.035)*Math.sign(vehicleSpeed);
  player.rotation.y=yaw;
 
- player.position.x -= Math.sin(yaw)*vehicleSpeed*dt;
- player.position.z -= Math.cos(yaw)*vehicleSpeed*dt;
+ player.position.x += Math.sin(yaw)*vehicleSpeed*dt;
+ player.position.z += Math.cos(yaw)*vehicleSpeed*dt;
  player.position.x=THREE.MathUtils.clamp(player.position.x,-245,245);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-245,245);
 
@@ -148,7 +197,7 @@ function update(dt){
  treasures.forEach((t,i)=>{ if(t.visible){ t.rotation.y+=dt*.8; t.position.y=1.2+Math.sin(performance.now*.003+i)*.15; if(player.position.distanceTo(t.position)<5){ t.visible=false; coins++; document.getElementById('coins').textContent=coins; document.getElementById('score').textContent=coins*100; } } });
  if(coins>=10){ document.getElementById('objectiveText').textContent='Sahar gate tak pahunchao tempo'; }
 
- const behind = new THREE.Vector3(-Math.sin(yaw)*16,7,-Math.cos(yaw)*16);
+ const behind = new THREE.Vector3(-Math.sin(yaw)*30,12,-Math.cos(yaw)*30);
  const target=new THREE.Vector3(player.position.x+behind.x,behind.y,player.position.z+behind.z);
  camera.position.lerp(target,.07);
  camera.lookAt(player.position.x,2.5,player.position.z);

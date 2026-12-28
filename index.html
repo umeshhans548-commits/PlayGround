@@ -27,20 +27,30 @@
     .touch-pad { position:absolute; bottom:24px; width:132px; height:132px; border-radius:50%; background:rgba(14,36,50,.28); border:2px solid rgba(255,255,255,.22); pointer-events:auto; }
     #stick { left:22px; }
     #knob { position:absolute; left:43px; top:43px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.6); }
-    #action { right:28px; bottom:34px; width:82px; height:82px; border-radius:50%; background:rgba(255,196,41,.78); border:3px solid rgba(255,255,255,.75); pointer-events:auto; display:flex; align-items:center; justify-content:center; font-family:Arial,sans-serif; font-weight:900; }
-    @media (pointer: coarse), (max-width: 700px) { #touch { display:block; } #objective { bottom:145px; width:220px; } #status { top:10px; right:10px; } .pill {height:38px; min-width:70px; padding:0 10px;} #brand {left:13px;top:10px;font-size:20px;} }
+    #pedals { position:absolute; right:18px; bottom:22px; display:flex; gap:12px; pointer-events:auto; }
+    .pedal { width:82px; height:82px; border-radius:50%; border:3px solid rgba(255,255,255,.75); display:flex; align-items:center; justify-content:center; font-family:Arial,sans-serif; font-weight:900; user-select:none; }
+    #throttle { background:rgba(73,184,93,.82); }
+    #brake { background:rgba(211,67,67,.82); }
+    #speedometer { position:absolute; right:22px; bottom:118px; width:118px; height:50px; border-radius:28px; background:rgba(10,28,40,.82); border:2px solid rgba(255,255,255,.7); display:flex; align-items:center; justify-content:center; font-family:Arial,sans-serif; font-size:20px; font-weight:900; }
+    #minimap { position:absolute; right:24px; top:78px; width:150px; height:150px; border-radius:50%; border:3px solid rgba(255,255,255,.8); background:rgba(26,82,49,.9); overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,.25); }
+    #minimap:before { content:''; position:absolute; left:68px; top:-15px; width:14px; height:180px; background:#aaa690; transform:rotate(0deg); }
+    #minimap:after { content:''; position:absolute; left:-15px; top:68px; width:180px; height:14px; background:#aaa690; }
+    #mapArrow { position:absolute; z-index:2; left:66px; top:58px; width:18px; height:24px; background:#ffd23f; clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%); }
+    @media (pointer: coarse), (max-width: 700px) { #touch { display:block; } #objective { bottom:145px; width:220px; } #status { top:10px; right:10px; } .pill {height:38px; min-width:70px; padding:0 10px;} #brand {left:13px;top:10px;font-size:20px;} #minimap {width:110px;height:110px;right:12px;top:58px;} #mapArrow{left:46px;top:43px;} #speedometer{right:14px;bottom:112px;width:96px;height:42px;font-size:17px;} }
   </style>
 </head>
 <body>
   <div id="game"></div>
   <div id="hud">
-    <div id="brand">JUNGLE CITY<small>OPEN WORLD</small></div>
+    <div id="brand">NEPAL HILLS<small>TEMPO EXPEDITION</small></div>
     <div id="status"><div class="pill">★ <span id="score">0</span></div><div class="pill">⌁ <span id="coins">0</span></div></div>
-    <div id="objective"><b>MAIN OBJECTIVE</b><div id="objectiveText">Collect 10 treasure boxes</div></div>
+    <div id="objective"><b>MAIN OBJECTIVE</b><div id="objectiveText">Tempo ma Nepal explores gara</div></div>
     <div id="crosshair"></div>
     <div id="hint"></div>
-    <div id="start"><h1>JUNGLE CITY</h1><p>Explore the village, collect treasures, and reach the city gate.</p><button id="play">START GAME</button></div>
-    <div id="touch"><div id="stick" class="touch-pad"><div id="knob"></div></div><div id="action">SPEED</div></div>
+    <div id="start"><h1>NEPAL TEMPO DRIVE</h1><p>Gaon, pahad aur sahar ko badi sadak se explore karo.</p><button id="play">TEMPO CHALAO</button></div>
+    <div id="minimap"><div id="mapArrow"></div></div>
+    <div id="speedometer"><span id="speedText">0 km/h</span></div>
+    <div id="touch"><div id="stick" class="touch-pad"><div id="knob"></div></div><div id="pedals"><div id="brake" class="pedal">BRAKE</div><div id="throttle" class="pedal">GO</div></div></div>
   </div>
   <script type="module" src="/src/game.js"></script>
 </body>

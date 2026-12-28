@@ -1,9 +1,11 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+// NEPAL TEMPO OPEN-WORLD VERSION
+
 const mount = document.getElementById('game');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x78b9dc);
-scene.fog = new THREE.Fog(0x78b9dc, 90, 260);
+scene.fog = new THREE.Fog(0x78b9dc, 130, 390);
 
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 500);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -20,18 +22,19 @@ sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left=-100; sun.shadow.came
 scene.add(sun);
 
 const world = new THREE.Group(); scene.add(world);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(260,260), new THREE.MeshStandardMaterial({color:0x78a94e, roughness:1}));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520), new THREE.MeshStandardMaterial({color:0x78a94e, roughness:1}));
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; world.add(ground);
 
 function mat(color){ return new THREE.MeshStandardMaterial({color, roughness:.82}); }
 function box(x,y,z,w,h,d,m, parent=world){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; parent.add(o); return o; }
 
 // roads and village paths
-const roadMat=mat(0xb4a889);
-box(0,.012,0,18,.025,260,roadMat); box(0,.013,-25,260,.026,18,roadMat); box(-70,.014,30,12,.024,180,roadMat); box(70,.014,-20,12,.024,220,roadMat);
+const roadMat=mat(0x686b64);
+box(0,.02,0,42,.04,520,roadMat); box(0,.021,-40,520,.042,38,roadMat); box(-155,.022,-30,34,.042,460,roadMat); box(155,.022,-20,34,.042,480,roadMat); box(0,.023,155,520,.044,34,roadMat); box(0,.023,-220,520,.044,34,roadMat);
 
 // road markings
-for(let z=-120;z<130;z+=12){ box(0,.026,z,0.18,.02,5,mat(0xf3d98a)); }
+for(let z=-250;z<250;z+=16){ box(0,.028,z,0.55,.035,8,mat(0xf7d96b)); }
+for(let x=-240;x<250;x+=16){ box(x,.029,-40,8,.035,.55,mat(0xf7d96b)); box(x,.029,155,8,.035,.55,mat(0xf7d96b)); }
 
 function house(x,z,s=1,color=0xf2dfb5){
  const g=new THREE.Group(); g.position.set(x,0,z); world.add(g);
@@ -67,13 +70,24 @@ for(let i=0;i<70;i++){
  const side=i%2?1:-1; const x=side*(35+Math.random()*90); const z=-118+Math.random()*230; if(Math.abs(x)<18 || (Math.abs(z+25)<18)) continue; tree(x,z,.7+Math.random()*.7);
 }
 
-// Player
+// Drivable Nepal tempo
 const player=new THREE.Group(); scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.4,5,8),mat(0x264d63)); body.position.y=2.8; body.castShadow=true; player.add(body);
-const shirt=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.7,1.35),mat(0xf1c45a)); shirt.position.y=3.3; shirt.castShadow=true; player.add(shirt);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.95,16,12),mat(0xd49a73)); head.position.y=5.15; head.castShadow=true; player.add(head);
-const hat=new THREE.Mesh(new THREE.CylinderGeometry(1.25,.95,.45,12),mat(0x6c4a2d)); hat.position.y=6.05; hat.castShadow=true; player.add(hat);
-player.position.set(0,0,-48);
+box(0,2.2,0,5.4,2.4,8.2,mat(0xede6cf),player);
+box(0,3.15,-1.8,5.1,1.1,4.2,mat(0x2d6671),player);
+box(0,4.25,-1.8,5.0,.18,4.1,mat(0x232e32),player);
+box(0,1.55,4.15,5.6,.55,.5,mat(0xe6b52d),player);
+box(0,2.05,4.35,4.7,.18,.25,mat(0xe9e3cb),player);
+
+const wheels=[];
+function wheel(x,z){
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.8,18),mat(0x17191a));
+ w.rotation.z=Math.PI/2; w.position.set(x,1,z); w.castShadow=true; player.add(w); wheels.push(w); return w;
+}
+wheel(-2.65,-2.7); wheel(2.65,-2.7); wheel(-2.65,2.7); wheel(2.65,2.7);
+
+const headL=new THREE.Mesh(new THREE.BoxGeometry(.8,.45,.12),new THREE.MeshStandardMaterial({color:0xfff0a0,emissive:0xffcc55,emissiveIntensity:.8})); headL.position.set(-1.7,1.7,4.48); player.add(headL);
+const headR=headL.clone(); headR.position.x=1.7; player.add(headR);
+player.position.set(0,0,-115);
 
 // treasures
 const treasures=[];
@@ -85,10 +99,11 @@ for(const [x,z] of treasurePositions){
  treasures.push(g);
 }
 
-let coins=0, started=false, running=false, speedBoost=false;
+let coins=0, started=false, running=false;
+let throttle=false, brake=false, vehicleSpeed=0, yaw=0;
 const keys={};
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='ShiftLeft'||e.code==='ShiftRight') speedBoost=true;});
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight') speedBoost=false;});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyW'||e.code==='ArrowUp') throttle=true;if(e.code==='KeyS'||e.code==='ArrowDown') brake=true;});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyW'||e.code==='ArrowUp') throttle=false;if(e.code==='KeyS'||e.code==='ArrowDown') brake=false;});
 
 document.getElementById('play').onclick=()=>{started=true; document.getElementById('start').style.display='none'; running=true;};
 
@@ -98,27 +113,47 @@ const stick=document.getElementById('stick'), knob=document.getElementById('knob
 stick.addEventListener('pointerdown',e=>{touchId=e.pointerId;stick.setPointerCapture(e.pointerId);});
 stick.addEventListener('pointermove',e=>{if(e.pointerId!==touchId)return;const r=stick.getBoundingRect?.() || stick.getBoundingClientRect(); const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2); const l=Math.min(40,Math.hypot(dx,dy)); const a=Math.atan2(dy,dx); joyX=Math.cos(a)*l/40; joyY=Math.sin(a)*l/40; knob.style.transform=`translate(${joyX*38}px,${joyY*38}px)`;});
 stick.addEventListener('pointerup',()=>{touchId=null;joyX=joyY=0;knob.style.transform='';});
-const action=document.getElementById('action'); action.addEventListener('pointerdown',()=>speedBoost=true); action.addEventListener('pointerup',()=>speedBoost=false);
+const throttleButton=document.getElementById('throttle');
+const brakeButton=document.getElementById('brake');
+for(const [el,name] of [[throttleButton,'throttle'],[brakeButton,'brake']]){
+ el.addEventListener('pointerdown',e=>{e.preventTarget?.(); el.setPointerCapture(e.pointerId); if(name==='throttle') throttle=true; else brake=true;});
+ el.addEventListener('pointerup',()=>{if(name==='throttle') throttle=false; else brake=false;});
+ el.addEventListener('pointercancel',()=>{throttle=false;brake=false;});
+}
 
-let yaw=0;
 addEventListener('mousemove',e=>{if(running && e.buttons===1) yaw-=e.movementX*.002;});
 
 function update(dt){
  if(!running)return;
- let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY;
- let turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;
- if(forward>1)forward=1;if(forward<-1)forward=-1;if(turn>1)turn=1;if(turn<-1)turn=-1;
- if(turn) yaw-=turn*dt*1.7;
- const speed=(speedBoost?18:10)*Math.max(0,forward)*dt;
- if(forward!==0){ player.position.x-=Math.sin(yaw)*speed; player.position.z-=Math.cos(yaw)*speed; }
+ const keyboardThrottle=keys.KeyW||keys.ArrowUp||throttle;
+ const keyboardBrake=keys.KeyS||keys.ArrowDown||brake;
+ const turnInput=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;
+
+ if(keyboardThrottle) vehicleSpeed += 24*dt;
+ else if(keyboardBrake) vehicleSpeed -= 38*dt;
+ else vehicleSpeed *= Math.pow(.985,dt*60);
+ vehicleSpeed=THREE.MathUtils.clamp(vehicleSpeed,-10,30);
+
+ const steer=Math.max(-1,Math.min(1,turnInput));
+ if(Math.abs(vehicleSpeed)>0.4) yaw -= steer*dt*(0.7+Math.abs(vehicleSpeed)*.035)*Math.sign(vehicleSpeed);
  player.rotation.y=yaw;
- player.position.x=THREE.MathUtils.clamp(player.position.x,-118,118); player.position.z=THREE.MathUtils.clamp(player.position.z,-118,118);
 
- treasures.forEach((t,i)=>{ if(t.visible){ t.rotation.y+=dt*.8; t.position.y=Math.sin(performance.now*.003+i)*.15; if(player.position.distanceTo(t.position)<3){ t.visible=false; coins++; document.getElementById('coins').textContent=coins; document.getElementById('score').textContent=coins*100; } } });
- if(coins>=10){ document.getElementById('objectiveText').textContent='Reach the city gate'; }
+ player.position.x -= Math.sin(yaw)*vehicleSpeed*dt;
+ player.position.z -= Math.cos(yaw)*vehicleSpeed*dt;
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-245,245);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-245,245);
 
- const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*14,9,player.position.z+Math.cos(yaw)*14);
- camera.position.lerp(target,.075); camera.lookAt(player.position.x,3,player.position.z);
+ wheels.forEach((w,i)=>{ w.rotation.x -= vehicleSpeed*dt*.9; });
+
+ treasures.forEach((t,i)=>{ if(t.visible){ t.rotation.y+=dt*.8; t.position.y=1.2+Math.sin(performance.now*.003+i)*.15; if(player.position.distanceTo(t.position)<5){ t.visible=false; coins++; document.getElementById('coins').textContent=coins; document.getElementById('score').textContent=coins*100; } } });
+ if(coins>=10){ document.getElementById('objectiveText').textContent='Sahar gate tak pahunchao tempo'; }
+
+ const behind = new THREE.Vector3(-Math.sin(yaw)*16,7,-Math.cos(yaw)*16);
+ const target=new THREE.Vector3(player.position.x+behind.x,behind.y,player.position.z+behind.z);
+ camera.position.lerp(target,.07);
+ camera.lookAt(player.position.x,2.5,player.position.z);
+ const kmh=Math.round(Math.abs(vehicleSpeed)*3.6);
+ document.getElementById('speedText').textContent=kmh+' km/h';
 }
 
 let prev=performance.now();
